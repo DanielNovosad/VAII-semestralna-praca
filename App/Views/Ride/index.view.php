@@ -9,8 +9,8 @@
         <h1>Vyhľadávanie jázd</h1>
         <p class="popis">Nájdi spoločnú jazdu podľa destinácie a dátumu.</p>
 
-        <!-- Vyhladavaci formular -->
-        <form class="formular">
+        <form class="formular" id="filterForm"
+              data-filter-url="<?php echo $link->url('ride.filter'); ?>">
 
             <div class="polia">
 
@@ -33,28 +33,55 @@
                     <input type="date" id="datum">
                 </div>
 
+                <div class="pole">
+                    <label for="minCena">Minimálna cena (€)</label>
+                    <input type="number"
+                           id="minCena"
+                           min="0"
+                           step="0.01"
+                           placeholder="Od">
+                </div>
+
+                <div class="pole">
+                    <label for="maxCena">Maximálna cena (€)</label>
+                    <input type="number"
+                           id="maxCena"
+                           min="0"
+                           step="0.01"
+                           placeholder="Do">
+                </div>
+
             </div>
 
             <div class="formular-spodok">
-                <button type="button" class="tlacidlo modre">
+                <button type="submit" class="tlacidlo modre">
                     Vyhľadať
+                </button>
+
+                <button type="reset" id="vymazatFiltre">
+                    Vymazať filtre
                 </button>
 
                 <span>
                     Zobrazené výsledky:
-                    <?php echo count($rides); ?>
+                    <strong id="pocetVysledkov"><?php echo count($rides); ?></strong>
                 </span>
             </div>
 
         </form>
 
-        <!-- Filtre -->
         <div class="filtre">
-            <span>Cena: bez obmedzenia</span>
-            <span>Čas odchodu: bez obmedzenia</span>
+            <label for="triedenie">Zoradiť podľa:</label>
+
+            <select id="triedenie">
+                <option value="none">Pôvodné poradie</option>
+                <option value="priceAsc">Najnižšia cena</option>
+                <option value="priceDesc">Najvyššia cena</option>
+                <option value="dateAsc">Najskorší odchod</option>
+                <option value="dateDesc">Najneskorší odchod</option>
+            </select>
         </div>
 
-        <!-- Pridanie jazdy -->
         <p>
             <a href="<?php echo $link->url('ride.add'); ?>"
                class="tlacidlo modre">
@@ -62,13 +89,10 @@
             </a>
         </p>
 
-        <!-- Zoznam jazd -->
-        <section class="zoznam-jazd">
-
+        <section class="zoznam-jazd" id="zoznamJazd">
             <?php
             foreach ($rides as $ride) {
                 ?>
-
                 <article class="karta-jazdy">
 
                     <div>
@@ -83,19 +107,18 @@
                         <p>
                             <?php
                             echo date(
-                                    'd. m. Y · H:i',
-                                    strtotime($ride->getDepartureTime())
+                                'd. m. Y · H:i',
+                                strtotime($ride->getDepartureTime())
                             );
                             ?>
                         </p>
 
-                        <!-- Tlacidla Upravit a Vymazat -->
                         <div class="akcie-jazdy">
 
                             <a href="<?php
                             echo $link->url(
-                                    'ride.edit',
-                                    ['id' => $ride->getId()]
+                                'ride.edit',
+                                ['id' => $ride->getId()]
                             );
                             ?>" class="tlacidlo-upravit">
                                 Upraviť
@@ -116,17 +139,16 @@
                             </form>
 
                         </div>
-
                     </div>
 
                     <div class="cena">
                         <strong>
                             <?php
                             echo number_format(
-                                    $ride->getPrice(),
-                                    2,
-                                    ',',
-                                    ' '
+                                $ride->getPrice(),
+                                2,
+                                ',',
+                                ' '
                             );
                             ?>
                             € / osoba
@@ -139,20 +161,18 @@
                     </div>
 
                 </article>
-
                 <?php
             }
             ?>
-
-            <?php
-            if (count($rides) === 0) {
-                ?>
-                <p>Momentálne nie sú dostupné žiadne jazdy.</p>
-                <?php
-            }
-            ?>
-
         </section>
+
+        <p id="ziadneVysledky" style="display: none;">
+            Nenašli sa žiadne jazdy podľa zadaných filtrov.
+        </p>
+
+        <p id="chybaFiltra" style="display: none;"></p>
 
     </div>
 </main>
+
+<script src="<?php echo $link->asset('js/rides.js'); ?>" defer></script>
